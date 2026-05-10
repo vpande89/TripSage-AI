@@ -23,6 +23,8 @@ import { GoogleCalendarApiError, listCalendars } from "@/lib/calendar/google";
  */
 export const GET = withApiGuards({
   auth: true,
+  degradedMode:
+    process.env.NODE_ENV === "development" ? "fail_open" : undefined,
   rateLimit: "calendar:status",
   telemetry: "calendar.status",
 })(async () => {

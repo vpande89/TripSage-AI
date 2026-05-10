@@ -5,13 +5,16 @@ import "server-only";
  */
 
 import type { ReactElement } from "react";
+import { Suspense } from "react";
 import { ErrorBoundary } from "@/components/error/error-boundary";
 import { ChatClient } from "./chat-client";
 
 export default function ChatPage(): ReactElement {
   return (
     <ErrorBoundary>
-      <ChatClient />
+      <Suspense fallback={null}>
+        <ChatClient />
+      </Suspense>
     </ErrorBoundary>
   );
 }

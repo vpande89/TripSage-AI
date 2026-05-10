@@ -63,7 +63,12 @@ export function RegisterForm({ redirectTo }: RegisterFormProps) {
     setOauthLoading(true);
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        options: { redirectTo: targetUrl },
+        options: {
+          redirectTo: targetUrl,
+          ...(provider === "google" && {
+            scopes: "https://www.googleapis.com/auth/calendar.events",
+          }),
+        },
         provider,
       });
       if (oauthError) {

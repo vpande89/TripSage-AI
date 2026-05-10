@@ -25,10 +25,10 @@ export interface DashboardLayoutData {
 
 export const DASHBOARD_NAV_ITEMS: ReadonlyArray<DashboardNavItem> = [
   { href: ROUTES.dashboard.root, title: "Overview" },
-  { href: ROUTES.userItinerary, title: "Itinerary" },
-  { href: ROUTES.userBudget, title: "Budget" },
-  { href: ROUTES.userRoutes, title: "Route planner" },
-  { href: ROUTES.userCalendarPlan, title: "Calendar plan" },
+  { href: ROUTES.userItinerary, title: "My Itinerary" },
+  { href: ROUTES.userBudget, title: "My Budget" },
+  { href: ROUTES.userRoutes, title: "Route Planner" },
+  { href: ROUTES.userCalendarPlan, title: "Calendar Plan" },
 ];
 
 /** Guest user shown when not authenticated (login disabled for demo). */

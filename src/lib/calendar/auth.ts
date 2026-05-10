@@ -30,6 +30,22 @@ export class GoogleTokenError extends Error {
   }
 }
 
+/** Build a user-facing message when provider_token is missing (signed in with email or token not persisted). */
+function buildReconnectMessage(user: { app_metadata?: { provider?: string }; identities?: Array<{ provider?: string }> }): string {
+  const hasGoogleIdentity =
+    user.app_metadata?.provider === "google" ||
+    user.identities?.some((id) => id.provider === "google");
+  if (hasGoogleIdentity) {
+    return (
+      "Google Calendar access is not available for this session. " +
+      "Go to Dashboard → Calendar and click “Connect Google Calendar”, or sign out and sign in with Google again."
+    );
+  }
+  return (
+    "To sync to Google Calendar, sign in with Google (login page) or go to Dashboard → Calendar and click “Connect Google Calendar”."
+  );
+}
+
 /**
  * Get authenticated session data from Supabase with a defense-in-depth JWT validation step.
  *
@@ -101,17 +117,13 @@ export async function getGoogleProviderToken(): Promise<string> {
     } = await supabase.auth.refreshSession();
 
     if (refreshError || !refreshedSession) {
-      throw new GoogleTokenError(
-        "Google OAuth token not available. Please reconnect your Google account."
-      );
+      throw new GoogleTokenError(buildReconnectMessage(session.user));
     }
 
     const refreshedProviderToken = refreshedSession.provider_token ?? null;
 
     if (!refreshedProviderToken) {
-      throw new GoogleTokenError(
-        "Google OAuth token not available. Please reconnect your Google account."
-      );
+      throw new GoogleTokenError(buildReconnectMessage(session.user));
     }
 
     return refreshedProviderToken;

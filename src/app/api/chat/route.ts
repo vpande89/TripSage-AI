@@ -71,6 +71,8 @@ const chatRequestSchema = z.strictObject({
 export const POST = withApiGuards({
   auth: false, // Allow unauthenticated access for demo
   botId: true,
+  degradedMode:
+    process.env.NODE_ENV === "development" ? "fail_open" : undefined,
   rateLimit: "chat:stream",
   telemetry: "chat.stream",
 })(async (req: NextRequest, { supabase, user }): Promise<Response> => {

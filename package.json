@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node ./node_modules/next/dist/bin/next dev",
     "build": "next build",
     "build:analyze": "pnpm build && next experimental-analyze --output",
     "start": "node .next/standalone/server.js",

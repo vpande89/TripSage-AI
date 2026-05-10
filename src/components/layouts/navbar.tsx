@@ -1,6 +1,6 @@
 /**
  * @fileoverview App navbar with navigation links and mobile drawer toggle.
- * On /user/* (feature) pages: logo links to dashboard; when logged in, Login/Sign up are hidden.
+ * Logo links to dashboard for logged-in users; on /user/* (feature) pages also for guests. When logged in, Login/Sign up are hidden.
  */
 
 "use client";
@@ -21,12 +21,12 @@ const NavItems = [
   {
     href: ROUTES.dashboard.trips,
     icon: <MapPinIcon className="h-4 w-4 mr-2" />,
-    name: "Trips",
+    name: "My Trips",
   },
   {
     href: ROUTES.dashboard.calendar,
     icon: <CalendarIcon className="h-4 w-4 mr-2" />,
-    name: "Calendar",
+    name: "My Calendar",
   },
 ];
 
@@ -41,7 +41,8 @@ export function Navbar() {
     initialize().catch(() => undefined);
   }, [initialize]);
 
-  const logoHref = pathname.startsWith("/user/") ? ROUTES.dashboard.root : "/";
+  const logoHref =
+    isAuthenticated ? ROUTES.dashboard.root : pathname.startsWith("/user/") ? ROUTES.dashboard.root : "/";
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">

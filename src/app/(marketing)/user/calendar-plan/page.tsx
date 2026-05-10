@@ -31,6 +31,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MarketingContainer } from "@/components/marketing/marketing-container";
+import { CalendarConnectClient } from "@/components/calendar/calendar-connect-client";
 import { MAIN_CONTENT_ID } from "@/lib/a11y/landmarks";
 import { itineraryToCalendarEvents } from "@/lib/calendar/itinerary-to-events";
 import { DateUtils } from "@/lib/dates/unified-date-utils";
@@ -183,12 +184,17 @@ export default function CalendarPlanPage() {
         body: JSON.stringify({ calendarName, events }),
       });
       const body = await res.json().catch(() => ({})) as {
+        error?: string;
         reason?: string;
         synced?: number;
         detail?: string;
       };
       if (res.status === 403 && body.reason) {
         setGoogleNotRegisteredOpen(true);
+        return;
+      }
+      if (res.status === 401 && body.reason) {
+        setExportError(body.reason);
         return;
       }
       if (!res.ok) {
@@ -399,11 +405,17 @@ export default function CalendarPlanPage() {
       <Dialog open={googleNotRegisteredOpen} onOpenChange={setGoogleNotRegisteredOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Not signed in with Google</DialogTitle>
+            <DialogTitle>Connect Google Calendar</DialogTitle>
             <DialogDescription>
-              To sync events to Google Calendar, sign in with your Google account. You can sign up or log in using Google from the login page.
+              Sign in with Google to grant calendar access. You’ll return here and can sync your events right away.
             </DialogDescription>
           </DialogHeader>
+          <div className="py-2">
+            <CalendarConnectClient
+              compact
+              redirectNextPath={ROUTES.userCalendarPlan}
+            />
+          </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setGoogleNotRegisteredOpen(false)}>
               Close

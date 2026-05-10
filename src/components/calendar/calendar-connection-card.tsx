@@ -136,9 +136,11 @@ export function CalendarConnectionCard({ className }: CalendarConnectionCardProp
   }
 
   if (error) {
+    const isRateLimitUnavailable =
+      error === "rate_limit_unavailable" || error.includes("rate_limit");
     return (
       <Card className={className}>
-        <CardContent className="p-6">
+        <CardContent className="p-6 space-y-4">
           <Alert variant="destructive">
             <AlertCircleIcon className="h-4 w-4" />
             <AlertTitle>Failed to load calendar status</AlertTitle>
@@ -156,6 +158,12 @@ export function CalendarConnectionCard({ className }: CalendarConnectionCardProp
               Retry
             </Button>
           </Alert>
+          {isRateLimitUnavailable && (
+            <p className="text-sm text-muted-foreground">
+              You can still connect Google Calendar below.
+            </p>
+          )}
+          <CalendarConnectClient />
         </CardContent>
       </Card>
     );

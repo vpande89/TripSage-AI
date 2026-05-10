@@ -17,6 +17,7 @@ import { DefaultChatTransport } from "ai";
 import { PaperclipIcon, RefreshCwIcon, StopCircleIcon, XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
 import {
   Conversation,
@@ -98,6 +99,17 @@ export function ChatClient(): ReactElement {
   const [files, setFiles] = useState<PendingAttachment[]>([]);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [streamStatus, setStreamStatus] = useState<AiStreamStatus | null>(null);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Pre-fill input from ?q= (e.g. from dashboard "Ask about TripSage")
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q?.trim()) {
+      setInput(q.trim());
+      router.replace("/chat", { scroll: false });
+    }
+  }, [searchParams, router]);
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingRequestRef = useRef<AbortController | null>(null);

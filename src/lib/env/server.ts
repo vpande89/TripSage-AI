@@ -89,6 +89,21 @@ function parseServerEnv(): ServerEnv {
   try {
     const envForParse = { ...process.env };
 
+    // Normalize empty/whitespace to unset so optional() schemas get undefined, not "" (which fails z.url() etc.)
+    for (const key of Object.keys(envForParse)) {
+      const raw = envForParse[key];
+      if (raw !== undefined && typeof raw === "string") {
+        const trimmed = raw.trim();
+        if (
+          trimmed === "" ||
+          trimmed.toLowerCase() === "undefined" ||
+          trimmed.toLowerCase() === "null"
+        ) {
+          Reflect.deleteProperty(envForParse, key);
+        }
+      }
+    }
+
     // Supabase renamed "anon" to "publishable" keys; support both to reduce DX drift.
     // Prefer publishable key when available, but ignore obvious placeholder values.
     const publishableKey = normalizeOptionalEnvVar(
@@ -169,6 +184,9 @@ function parseServerEnv(): ServerEnv {
       }
     });
     deleteIfInvalidNonProd("UPSTASH_REDIS_REST_TOKEN", (value) => value.length < 20);
+    deleteIfInvalidNonProd("MFA_BACKUP_CODE_PEPPER", (value) =>
+      value.length < 16 || isPlaceholderValue(value)
+    );
     deleteIfInvalidNonProd("COLLAB_WEBHOOK_URL", (value) => {
       try {
         new URL(value);

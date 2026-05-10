@@ -12,12 +12,24 @@ import { useSupabaseRequired } from "@/lib/supabase";
 import { recordClientErrorOnActiveSpan } from "@/lib/telemetry/client-errors";
 import { getClientOrigin } from "@/lib/url/client-origin";
 
+const DEFAULT_REDIRECT_NEXT = "/dashboard";
+
+export interface CalendarConnectClientProps {
+  /** Path to redirect to after OAuth callback (e.g. /user/calendar-plan). Default: /dashboard */
+  redirectNextPath?: string;
+  /** When true, hide the description paragraph (e.g. for use inside a dialog). */
+  compact?: boolean;
+}
+
 /**
  * CalendarConnectClient component.
  *
  * Client component that initiates Google OAuth flow for calendar access.
  */
-export function CalendarConnectClient() {
+export function CalendarConnectClient({
+  redirectNextPath = DEFAULT_REDIRECT_NEXT,
+  compact = false,
+}: CalendarConnectClientProps = {}) {
   const [isConnecting, setIsConnecting] = useState(false);
   const { toast } = useToast();
   const supabase = useSupabaseRequired();
@@ -26,9 +38,10 @@ export function CalendarConnectClient() {
     setIsConnecting(true);
     try {
       const redirectUrl = getClientOrigin();
+      const next = encodeURIComponent(redirectNextPath);
       const { error } = await supabase.auth.signInWithOAuth({
         options: {
-          redirectTo: `${redirectUrl}/auth/callback?next=/dashboard`,
+          redirectTo: `${redirectUrl}/auth/callback?next=${next}`,
           scopes: "https://www.googleapis.com/auth/calendar.events",
         },
         provider: "google",
@@ -68,10 +81,12 @@ export function CalendarConnectClient() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Connect your Google Calendar to sync events, check availability, and export
-        itineraries.
-      </p>
+      {!compact && (
+        <p className="text-sm text-muted-foreground">
+          Connect your Google Calendar to sync events, check availability, and export
+          itineraries.
+        </p>
+      )}
       <Button
         onClick={handleConnect}
         disabled={isConnecting}
